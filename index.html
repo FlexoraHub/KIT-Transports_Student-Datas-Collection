@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bus Route Confirmation Form</title>
+  <title>KIT Transports - Bus Route Confirmation</title>
   <style>
     :root {
       --primary: #0340AB;
@@ -11,48 +11,91 @@
       --border: #d0d7de;
       --text: #1f2937;
       --muted: #6b7280;
+      --bg: #f4f7fb;
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
 
     body {
       margin: 0;
-      padding: 20px;
-      background: #f4f7fb;
+      min-height: 100vh;
+      background: var(--bg);
       color: var(--text);
       display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: #fff;
+      border-bottom: 3px solid var(--primary);
+      padding: 14px 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-inner img {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .header-text h1 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .header-text p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Main Form Card */
+    main {
+      flex: 1;
+      padding: 24px 16px;
+      display: flex;
       justify-content: center;
+      align-items: flex-start;
     }
 
     .card {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       background: #fff;
       border-radius: 12px;
-      border-top: 6px solid var(--primary);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-      padding: 28px;
+      border: 1px solid #e5e7eb;
+      border-top: 5px solid var(--primary);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      padding: 26px;
     }
 
-    h1 {
+    .card h2 {
       margin: 0 0 6px;
-      font-size: 22px;
+      font-size: 20px;
       color: var(--primary);
     }
 
     .subtitle {
-      margin: 0 0 22px;
-      font-size: 14px;
+      margin: 0 0 20px;
+      font-size: 13.5px;
       color: var(--muted);
     }
 
-    .field {
-      margin-bottom: 18px;
-    }
+    .field { margin-bottom: 16px; }
 
     label {
       display: block;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       margin-bottom: 6px;
     }
@@ -66,7 +109,7 @@
       border-radius: 8px;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
+      background: #fff;
     }
 
     input:focus, select:focus {
@@ -74,10 +117,7 @@
       box-shadow: 0 0 0 3px var(--primary-light);
     }
 
-    #otherStopBox {
-      display: none;
-      margin-top: 10px;
-    }
+    #otherStopBox { display: none; margin-top: 10px; }
 
     button {
       width: 100%;
@@ -91,13 +131,10 @@
       cursor: pointer;
     }
 
-    button:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .msg {
-      margin-top: 16px;
+      margin-top: 14px;
       padding: 12px;
       border-radius: 8px;
       font-size: 14px;
@@ -105,105 +142,96 @@
     }
 
     .msg.success { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .msg.error   { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .msg.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* Footer */
+    footer {
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer strong {
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Bus Route Confirmation Form</h1>
-    <p class="subtitle">Select your bus route to view its boarding points and confirm your stop.</p>
-
-    <form id="routeForm">
-      <div class="field">
-        <label>Email Address <span>*</span></label>
-        <input type="email" id="email" placeholder="example@gmail.com" required />
+  <header>
+    <div class="header-inner">
+      <img src="kitlogo.png" alt="KIT Logo" />
+      <div class="header-text">
+        <h1>Kangeyam Institute of Technology</h1>
+        <p>KIT Transports — Bus Route Confirmation Portal</p>
       </div>
+    </div>
+  </header>
 
-      <div class="field">
-        <label>Name <span>*</span></label>
-        <input type="text" id="name" placeholder="Enter your full name" required />
-      </div>
+  <main>
+    <div class="card">
+      <h2>Bus Route Confirmation Form</h2>
+      <p class="subtitle">Select your bus route to view its boarding points and confirm your stop.</p>
 
-      <div class="field">
-        <label>Department <span>*</span></label>
-        <select id="department" required>
-          <option value="">-- Select Department --</option>
-          <option value="BE.EEE">BE.EEE</option>
-          <option value="BE.CSE">BE.CSE</option>
-          <option value="BE.ECE">BE.ECE</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Mobile Number <span>*</span></label>
-        <input type="tel" id="mobile" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required />
-      </div>
-
-      <div class="field">
-        <label>Bus Route Number <span>*</span></label>
-        <select id="route" required>
-          <option value="">-- Select Bus Route --</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Boarding Point <span>*</span></label>
-        <select id="boardingPoint" required disabled>
-          <option value="">-- Select a Bus Route First --</option>
-        </select>
-        <div id="otherStopBox">
-          <input type="text" id="otherStop" placeholder="Enter your exact boarding point" />
+      <form id="routeForm">
+        <div class="field">
+          <label>Email Address <span>*</span></label>
+          <input type="email" id="email" placeholder="example@gmail.com" required />
         </div>
-      </div>
 
-      <button type="submit" id="submitBtn">Submit Confirmation</button>
-      <div id="statusMsg" class="msg"></div>
-    </form>
-  </div>
+        <div class="field">
+          <label>Name <span>*</span></label>
+          <input type="text" id="name" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="field">
+          <label>Department <span>*</span></label>
+          <select id="department" required>
+            <option value="">-- Loading Departments... --</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Mobile Number <span>*</span></label>
+          <input type="tel" id="mobile" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required />
+        </div>
+
+        <div class="field">
+          <label>Bus Route Number <span>*</span></label>
+          <select id="route" required>
+            <option value="">-- Loading Bus Routes... --</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Boarding Point <span>*</span></label>
+          <select id="boardingPoint" required disabled>
+            <option value="">-- Select a Bus Route First --</option>
+          </select>
+          <div id="otherStopBox">
+            <input type="text" id="otherStop" placeholder="Enter your exact boarding point" />
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn">Submit Confirmation</button>
+        <div id="statusMsg" class="msg"></div>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    Powered by <strong>RRS FlexoraHUB</strong>
+  </footer>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz93K0KU5KzlPk9k0AALp8QToqJPQCPgCdy1PjvivXqJ1EBlDi0IJqUlg1kgjH6LPwRNw/exec";
+    let ROUTES_DATA = {};
 
-    // Add all 50 bus routes and stops here
-    const ROUTES_DATA = {
-      "Route - 101": [
-        "1. Kangeyam Bus Stand - Starting point",
-        "2. Kangeyam Four Road / Kovai Road Junction",
-        "3. Alagumalai",
-        "4. Avinashipalayam",
-        "5. Koolipalayam",
-        "6. Nallur",
-        "7. Rakkiyapalayam / CTC Depot area",
-        "8. Veerapandi",
-        "9. Pushpa Theatre / Balakumaran stop",
-        "10. Tiruppur Bus Stand - Destination"
-      ],
-      "Route - 102": [
-        "1. Kangeyam Bus Stand - Starting point",
-        "2. Kangeyam Four Road / Pirivu",
-        "3. Padiyur",
-        "4. Uthiyur",
-        "5. Kundadam",
-        "6. Poolavadi Pirivu",
-        "7. Kalipalayam",
-        "8. Vattamalai",
-        "9. Dharapuram Bypass / Pirivu",
-        "10. Dharapuram Bus Stand - Destination"
-      ],
-      "Route - 103": [
-        "1. Kangeyam Bus Stand - Starting point",
-        "2. Kangeyam Four Road / Junction",
-        "3. Muthur",
-        "4. Vellakoil Bus Stand",
-        "5. Vairamadai",
-        "6. Mulanur",
-        "7. Aravakurichi",
-        "8. Chinnadharapuram / Pirivu",
-        "9. Karur Bypass Circle",
-        "10. Karur Bus Stand - Destination"
-      ]
-    };
-
+    const deptSelect = document.getElementById("department");
     const routeSelect = document.getElementById("route");
     const stopSelect = document.getElementById("boardingPoint");
     const otherStopBox = document.getElementById("otherStopBox");
@@ -212,15 +240,33 @@
     const submitBtn = document.getElementById("submitBtn");
     const statusMsg = document.getElementById("statusMsg");
 
-    // Populate Route dropdown
-    Object.keys(ROUTES_DATA).forEach(route => {
-      const opt = document.createElement("option");
-      opt.value = route;
-      opt.textContent = route;
-      routeSelect.appendChild(opt);
-    });
+    async function loadFormConfig() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
 
-    // Update Boarding Points when Route changes
+        deptSelect.innerHTML = '<option value="">-- Select Department --</option>';
+        (data.departments || []).forEach(dept => {
+          const opt = document.createElement("option");
+          opt.value = dept;
+          opt.textContent = dept;
+          deptSelect.appendChild(opt);
+        });
+
+        ROUTES_DATA = data.routes || {};
+        routeSelect.innerHTML = '<option value="">-- Select Bus Route --</option>';
+        Object.keys(ROUTES_DATA).sort().forEach(route => {
+          const opt = document.createElement("option");
+          opt.value = route;
+          opt.textContent = route;
+          routeSelect.appendChild(opt);
+        });
+      } catch (err) {
+        statusMsg.className = "msg error";
+        statusMsg.textContent = "Failed to load bus routes. Please refresh the page.";
+      }
+    }
+
     routeSelect.addEventListener("change", () => {
       const selectedRoute = routeSelect.value;
       stopSelect.innerHTML = "";
@@ -239,7 +285,7 @@
       defaultOpt.textContent = "-- Select Boarding Point --";
       stopSelect.appendChild(defaultOpt);
 
-      ROUTES_DATA[selectedRoute].forEach(stop => {
+      (ROUTES_DATA[selectedRoute] || []).forEach(stop => {
         const opt = document.createElement("option");
         opt.value = stop;
         opt.textContent = stop;
@@ -252,7 +298,6 @@
       stopSelect.appendChild(otherOpt);
     });
 
-    // Show manual input if "Other" is selected
     stopSelect.addEventListener("change", () => {
       if (stopSelect.value === "OTHER") {
         otherStopBox.style.display = "block";
@@ -264,7 +309,6 @@
       }
     });
 
-    // Submit form to Google Apps Script
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       statusMsg.className = "msg";
@@ -275,9 +319,10 @@
         : stopSelect.value;
 
       const payload = {
+        action: "submitResponse",
         email: document.getElementById("email").value.trim(),
         name: document.getElementById("name").value.trim(),
-        department: document.getElementById("department").value,
+        department: deptSelect.value,
         mobile: document.getElementById("mobile").value.trim(),
         route: routeSelect.value,
         boardingPoint: boardingPoint
@@ -302,12 +347,14 @@
         otherStopBox.style.display = "none";
       } catch (err) {
         statusMsg.className = "msg error";
-        statusMsg.textContent = "Failed to submit. Please check your internet connection and try again.";
+        statusMsg.textContent = "Failed to submit. Please try again.";
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Submit Confirmation";
       }
     });
+
+    loadFormConfig();
   </script>
 </body>
 </html>
