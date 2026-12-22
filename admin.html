@@ -90,6 +90,13 @@
       background: #fafcff;
     }
 
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
     input, textarea {
       width: 100%;
@@ -106,6 +113,30 @@
       box-shadow: 0 0 0 3px var(--light);
     }
     textarea { min-height: 110px; resize: vertical; }
+
+    .inline-add { display: flex; gap: 8px; margin-bottom: 10px; }
+    .inline-add input { margin-bottom: 0; flex: 1; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--light);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .chip button {
+      background: transparent;
+      color: #b91c1c;
+      padding: 0;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
 
     .upload-box {
       border: 2px dashed var(--primary);
@@ -200,13 +231,35 @@
   <main>
     <div class="container">
       <h2>Admin Panel — Configure Student Form</h2>
-      <p class="subtitle">Upload route Excel files (e.g., 101.xlsx, 102.xlsx) or Add, Edit, and Delete routes manually.</p>
+      <p class="subtitle">Manage departments, study years, route Excel uploads, and boarding points.</p>
 
-      <div class="card">
-        <label>Departments (comma-separated)</label>
-        <input type="text" id="departmentsInput" placeholder="BE.EEE, BE.CSE, BE.ECE, BE.MECH, B.Tech IT" />
+      <div class="two-col">
+        <!-- Departments Manager -->
+        <div class="card" style="margin-bottom:0;">
+          <label>Departments (Add / Delete)</label>
+          <div class="inline-add">
+            <input type="text" id="newDeptInput" placeholder="e.g., BE.MECH or B.Tech IT" />
+            <button type="button" class="btn-secondary" id="addDeptBtn">+ Add</button>
+          </div>
+          <textarea id="deptBulkTextarea" placeholder="One department per line (optional bulk paste)" style="min-height:70px;"></textarea>
+          <button type="button" class="btn-secondary" id="applyDeptBulkBtn" style="margin-bottom:10px;font-size:12.5px;padding:7px 12px;">Sync Lines to List</button>
+          <div id="deptChips" class="chips"></div>
+        </div>
+
+        <!-- Study Years Manager -->
+        <div class="card" style="margin-bottom:0;">
+          <label>Current Study Years (Add / Delete)</label>
+          <div class="inline-add">
+            <input type="text" id="newYearInput" placeholder="e.g., 1st Year, 2nd Year, PG" />
+            <button type="button" class="btn-secondary" id="addYearBtn">+ Add</button>
+          </div>
+          <textarea id="yearBulkTextarea" placeholder="One year per line (optional bulk paste)" style="min-height:70px;"></textarea>
+          <button type="button" class="btn-secondary" id="applyYearBulkBtn" style="margin-bottom:10px;font-size:12.5px;padding:7px 12px;">Sync Lines to List</button>
+          <div id="yearChips" class="chips"></div>
+        </div>
       </div>
 
+      <!-- Excel Upload -->
       <div class="card">
         <label>Upload Excel Route Files (.xlsx, .xls, .csv)</label>
         <div class="upload-box">
@@ -215,11 +268,12 @@
         </div>
       </div>
 
+      <!-- Add / Edit Route -->
       <div class="card">
         <label>Add / Edit Bus Route</label>
         <input type="text" id="newRouteName" placeholder="e.g., Route - 101" />
-        <label>Boarding Points / Stage Names (one stop per line)</label>
-        <textarea id="newRouteStops" placeholder="1 - Annamayil Mill (Parking)&#10;2 - 19,By-Pass Road&#10;3 - Solar"></textarea>
+        <label>Boarding Points (one stop per line)</label>
+        <textarea id="newRouteStops" placeholder="1. Kangeyam Bus Stand&#10;2. Alagumalai&#10;3. Tiruppur Bus Stand"></textarea>
         <div class="btn-row">
           <button type="button" class="btn-secondary" id="addRouteBtn">+ Add / Update Route</button>
           <button type="button" class="btn-secondary" id="clearEditorBtn">Clear</button>
@@ -243,9 +297,15 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz93K0KU5KzlPk9k0AALp8QToqJPQCPgCdy1PjvivXqJ1EBlDi0IJqUlg1kgjH6LPwRNw/exec";
+
+    let departmentsData = ["BE.EEE", "BE.CSE", "BE.ECE"];
+    let yearsData = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
     let routesData = {};
 
-    const deptsInput = document.getElementById("departmentsInput");
+    const deptChips = document.getElementById("deptChips");
+    const yearChips = document.getElementById("yearChips");
+    const deptBulk = document.getElementById("deptBulkTextarea");
+    const yearBulk = document.getElementById("yearBulkTextarea");
     const routesList = document.getElementById("routesList");
     const routeCount = document.getElementById("routeCount");
     const statusMsg = document.getElementById("statusMsg");
@@ -256,6 +316,56 @@
       statusMsg.textContent = text;
       statusMsg.className = "msg " + type;
     }
+
+    function renderChips(container, list, onDelete, bulkEl) {
+      container.innerHTML = "";
+      list.forEach((item, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${item} <button type="button" title="Delete">&times;</button>`;
+        chip.querySelector("button").addEventListener("click", () => onDelete(idx));
+        container.appendChild(chip);
+      });
+      if (bulkEl) bulkEl.value = list.join("\n");
+    }
+
+    function renderMetaLists() {
+      renderChips(deptChips, departmentsData, (idx) => {
+        departmentsData.splice(idx, 1);
+        renderMetaLists();
+      }, deptBulk);
+
+      renderChips(yearChips, yearsData, (idx) => {
+        yearsData.splice(idx, 1);
+        renderMetaLists();
+      }, yearBulk);
+    }
+
+    document.getElementById("addDeptBtn").addEventListener("click", () => {
+      const val = document.getElementById("newDeptInput").value.trim();
+      if (!val) return;
+      if (!departmentsData.includes(val)) departmentsData.push(val);
+      document.getElementById("newDeptInput").value = "";
+      renderMetaLists();
+    });
+
+    document.getElementById("applyDeptBulkBtn").addEventListener("click", () => {
+      departmentsData = deptBulk.value.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+      renderMetaLists();
+    });
+
+    document.getElementById("addYearBtn").addEventListener("click", () => {
+      const val = document.getElementById("newYearInput").value.trim();
+      if (!val) return;
+      if (!yearsData.includes(val)) yearsData.push(val);
+      document.getElementById("newYearInput").value = "";
+      renderMetaLists();
+    });
+
+    document.getElementById("applyYearBulkBtn").addEventListener("click", () => {
+      yearsData = yearBulk.value.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+      renderMetaLists();
+    });
 
     function normalizeRouteName(rawName) {
       const cleaned = String(rawName || "").replace(/\.(xlsx|xls|csv)$/i, "").trim();
@@ -272,7 +382,7 @@
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
       if (!rows.length) return [];
 
-      let stageColIndex = 1; // Default Column B (STAGE NAME)
+      let stageColIndex = 1;
       const headerRow = rows[0].map(cell => String(cell).trim().toUpperCase());
       const foundIdx = headerRow.findIndex(h => h.includes("STAGE") || h.includes("BOARDING") || h.includes("STOP"));
       if (foundIdx !== -1) stageColIndex = foundIdx;
@@ -310,7 +420,7 @@
       renderRoutes();
       e.target.value = "";
       if (importedCount > 0) {
-        showMsg(`Fetched ${importedCount} route file(s). Review below and click 'Save All to Google Sheet'.`, "success");
+        showMsg(`Fetched ${importedCount} route file(s). Click 'Save All to Google Sheet' to publish.`, "success");
       } else {
         showMsg("Could not read STAGE NAME rows from the selected file(s).", "error");
       }
@@ -348,7 +458,7 @@
       const route = decodeURIComponent(encodedRoute);
       routeNameInput.value = route;
       routeStopsInput.value = (routesData[route] || []).join("\n");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: document.getElementById("newRouteName").offsetTop - 90, behavior: "smooth" });
     };
 
     window.deleteRoute = (encodedRoute) => {
@@ -365,10 +475,7 @@
 
     document.getElementById("addRouteBtn").addEventListener("click", () => {
       const rawName = routeNameInput.value.trim();
-      const stops = routeStopsInput.value
-        .split("\n")
-        .map(s => s.trim())
-        .filter(Boolean);
+      const stops = routeStopsInput.value.split("\n").map(s => s.trim()).filter(Boolean);
 
       if (!rawName || stops.length === 0) {
         showMsg("Please enter a route number/name and at least one boarding point.", "error");
@@ -384,7 +491,6 @@
     });
 
     document.getElementById("saveAllBtn").addEventListener("click", async () => {
-      const departments = deptsInput.value.split(",").map(s => s.trim()).filter(Boolean);
       const btn = document.getElementById("saveAllBtn");
       btn.disabled = true;
       btn.textContent = "Saving...";
@@ -396,11 +502,12 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "saveConfig",
-            departments: departments,
+            departments: departmentsData,
+            years: yearsData,
             routes: routesData
           })
         });
-        showMsg("Saved! Student form and Routes Directory will now display these updates.", "success");
+        showMsg("Saved! Student form and Routes Directory will now reflect these updates.", "success");
       } catch (err) {
         showMsg("Failed to save configuration. Check your connection.", "error");
       } finally {
@@ -413,12 +520,14 @@
       try {
         const res = await fetch(SCRIPT_URL);
         const data = await res.json();
-        deptsInput.value = (data.departments || []).join(", ");
+        if (Array.isArray(data.departments) && data.departments.length) departmentsData = data.departments;
+        if (Array.isArray(data.years) && data.years.length) yearsData = data.years;
         routesData = data.routes || {};
-        renderRoutes();
       } catch (err) {
-        showMsg("Could not load existing config. You can still upload Excel files or add routes.", "error");
+        showMsg("Could not load existing config. Using defaults; you can still edit and save.", "error");
       }
+      renderMetaLists();
+      renderRoutes();
     }
 
     loadConfig();
