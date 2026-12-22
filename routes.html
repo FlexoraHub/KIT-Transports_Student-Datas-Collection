@@ -33,7 +33,7 @@
     }
 
     .header-inner {
-      max-width: 1020px;
+      max-width: 1060px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -42,22 +42,12 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand img {
-      height: 48px;
-      width: auto;
-      object-fit: contain;
-    }
-
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { height: 48px; width: auto; object-fit: contain; }
     .brand h1 { margin: 0; font-size: 18px; color: var(--primary); }
     .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 
-    .nav-links { display: flex; gap: 10px; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
     .nav-links a {
       text-decoration: none;
       padding: 8px 14px;
@@ -67,13 +57,12 @@
       color: var(--primary);
       background: var(--primary-light);
     }
-
     .nav-links a:hover { background: #d6e4fd; }
 
     main {
       flex: 1;
       width: 100%;
-      max-width: 1020px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 24px 16px;
     }
@@ -84,19 +73,27 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .toolbar h2 { margin: 0; font-size: 20px; color: var(--text); }
 
+    .toolbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
     .search-box {
-      width: 100%;
-      max-width: 320px;
-      padding: 10px 14px;
+      width: 260px;
+      max-width: 100%;
+      padding: 9px 13px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 14px;
       outline: none;
+      background: #fff;
     }
 
     .search-box:focus {
@@ -104,9 +101,49 @@
       box-shadow: 0 0 0 3px var(--primary-light);
     }
 
+    button {
+      border: none;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 15px;
+    }
+    .btn-primary:hover { background: #023286; }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 10px;
+    }
+    .btn-secondary:hover { background: #d6e4fd; }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 6px 10px;
+    }
+    .btn-danger:hover { background: #fecaca; }
+
+    .toast {
+      margin-bottom: 16px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .toast.success { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .toast.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 16px;
     }
 
@@ -117,22 +154,21 @@
       border-radius: 10px;
       padding: 18px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
     }
 
     .route-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
       padding-bottom: 8px;
       border-bottom: 1px solid #f0f2f5;
     }
 
-    .route-head h3 {
-      margin: 0;
-      font-size: 16px;
-      color: var(--primary);
-    }
+    .route-head h3 { margin: 0; font-size: 16px; color: var(--primary); }
 
     .badge {
       background: var(--primary-light);
@@ -141,6 +177,13 @@
       font-weight: 600;
       padding: 3px 9px;
       border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .stops-list {
@@ -161,6 +204,43 @@
       border: 1px dashed var(--border);
     }
 
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: #fff;
+      border-radius: 12px;
+      border-top: 5px solid var(--primary);
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 { margin: 0 0 14px; color: var(--primary); font-size: 18px; }
+    .modal label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .modal input, .modal textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .modal textarea { min-height: 180px; resize: vertical; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
+
     footer {
       background: #fff;
       border-top: 1px solid #e5e7eb;
@@ -169,7 +249,6 @@
       font-size: 13px;
       color: var(--muted);
     }
-
     footer strong { color: var(--primary); font-weight: 700; }
   </style>
 </head>
@@ -193,13 +272,33 @@
   <main>
     <div class="toolbar">
       <h2>Available Bus Routes (<span id="totalCount">0</span>)</h2>
-      <input type="text" id="searchInput" class="search-box" placeholder="Search route or boarding point..." />
+      <div class="toolbar-actions">
+        <input type="text" id="searchInput" class="search-box" placeholder="Search route or boarding point..." />
+        <button type="button" class="btn-primary" id="openAddModalBtn">+ Add Route</button>
+      </div>
     </div>
+
+    <div id="toast" class="toast"></div>
 
     <div id="routesGrid" class="grid">
       <div class="empty">Loading bus routes...</div>
     </div>
   </main>
+
+  <!-- Add / Edit Route Modal -->
+  <div id="routeModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Add Bus Route</h3>
+      <label>Bus Route Number / Name</label>
+      <input type="text" id="modalRouteName" placeholder="e.g., Route - 101" />
+      <label>Boarding Points (one stop per line)</label>
+      <textarea id="modalRouteStops" placeholder="1 - Annamayil Mill (Parking)&#10;2 - 19,By-Pass Road"></textarea>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" style="padding:9px 14px;" id="cancelModalBtn">Cancel</button>
+        <button type="button" class="btn-primary" id="saveModalBtn">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     Powered by <strong>RRS FlexoraHUB</strong>
@@ -207,19 +306,48 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz93K0KU5KzlPk9k0AALp8QToqJPQCPgCdy1PjvivXqJ1EBlDi0IJqUlg1kgjH6LPwRNw/exec";
+
     let allRoutes = {};
+    let departmentsCache = ["BE.EEE", "BE.CSE", "BE.ECE"];
+    let yearsCache = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
+    let editingRouteKey = null;
 
     const grid = document.getElementById("routesGrid");
     const totalCount = document.getElementById("totalCount");
     const searchInput = document.getElementById("searchInput");
+    const toast = document.getElementById("toast");
+
+    const modal = document.getElementById("routeModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalRouteName = document.getElementById("modalRouteName");
+    const modalRouteStops = document.getElementById("modalRouteStops");
+    const saveModalBtn = document.getElementById("saveModalBtn");
+
+    function showToast(msg, type = "success") {
+      toast.textContent = msg;
+      toast.className = "toast " + type;
+    }
+
+    function normalizeRouteName(rawName) {
+      const cleaned = String(rawName || "").trim();
+      if (/^route\s*-?\s*\d+/i.test(cleaned)) {
+        return cleaned.replace(/^route\s*-?\s*/i, "Route - ");
+      }
+      if (/^\d+$/.test(cleaned)) {
+        return "Route - " + cleaned;
+      }
+      return cleaned;
+    }
 
     function renderRoutes(filterText = "") {
       const q = filterText.trim().toLowerCase();
-      const keys = Object.keys(allRoutes).sort().filter(route => {
-        if (!q) return true;
-        if (route.toLowerCase().includes(q)) return true;
-        return (allRoutes[route] || []).some(stop => stop.toLowerCase().includes(q));
-      });
+      const keys = Object.keys(allRoutes)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .filter(route => {
+          if (!q) return true;
+          if (route.toLowerCase().includes(q)) return true;
+          return (allRoutes[route] || []).some(stop => stop.toLowerCase().includes(q));
+        });
 
       totalCount.textContent = keys.length;
       grid.innerHTML = "";
@@ -231,6 +359,7 @@
 
       keys.forEach(route => {
         const stops = allRoutes[route] || [];
+        const encoded = encodeURIComponent(route);
         const card = document.createElement("div");
         card.className = "route-card";
 
@@ -240,20 +369,101 @@
             <h3>${route}</h3>
             <span class="badge">${stops.length} Stops</span>
           </div>
+          <div class="card-actions">
+            <button type="button" class="btn-secondary" onclick="openEditModal('${encoded}')">Edit</button>
+            <button type="button" class="btn-danger" onclick="deleteRoute('${encoded}')">Delete</button>
+          </div>
           <ul class="stops-list">${stopsHtml}</ul>
         `;
         grid.appendChild(card);
       });
     }
 
-    searchInput.addEventListener("input", () => {
+    async function syncConfigToSheet(successMessage) {
+      saveModalBtn.disabled = true;
+      saveModalBtn.textContent = "Saving...";
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveConfig",
+            departments: departmentsCache,
+            years: yearsCache,
+            routes: allRoutes
+          })
+        });
+        showToast(successMessage, "success");
+      } catch (err) {
+        showToast("Failed to sync with Google Sheet. Please check connection.", "error");
+      } finally {
+        saveModalBtn.disabled = false;
+        saveModalBtn.textContent = "Save & Sync";
+      }
+    }
+
+    function openAddModal() {
+      editingRouteKey = null;
+      modalTitle.textContent = "Add Bus Route";
+      modalRouteName.value = "";
+      modalRouteStops.value = "";
+      modal.classList.add("open");
+      modalRouteName.focus();
+    }
+
+    window.openEditModal = (encodedRoute) => {
+      const route = decodeURIComponent(encodedRoute);
+      editingRouteKey = route;
+      modalTitle.textContent = "Edit Bus Route";
+      modalRouteName.value = route;
+      modalRouteStops.value = (allRoutes[route] || []).join("\n");
+      modal.classList.add("open");
+      modalRouteName.focus();
+    };
+
+    window.deleteRoute = async (encodedRoute) => {
+      const route = decodeURIComponent(encodedRoute);
+      if (!confirm(`Delete ${route}? This will also sync to Google Sheet.`)) return;
+
+      delete allRoutes[route];
       renderRoutes(searchInput.value);
+      await syncConfigToSheet(`${route} deleted and synced to Google Sheet.`);
+    };
+
+    document.getElementById("openAddModalBtn").addEventListener("click", openAddModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
     });
+
+    saveModalBtn.addEventListener("click", async () => {
+      const normalized = normalizeRouteName(modalRouteName.value);
+      const stops = modalRouteStops.value.split("\n").map(s => s.trim()).filter(Boolean);
+
+      if (!normalized || stops.length === 0) {
+        showToast("Please enter a route number/name and at least one boarding point.", "error");
+        return;
+      }
+
+      if (editingRouteKey && editingRouteKey !== normalized) {
+        delete allRoutes[editingRouteKey];
+      }
+
+      allRoutes[normalized] = stops;
+      modal.classList.remove("open");
+      renderRoutes(searchInput.value);
+      await syncConfigToSheet(`${normalized} saved and synced to Google Sheet.`);
+    });
+
+    searchInput.addEventListener("input", () => renderRoutes(searchInput.value));
 
     async function loadRoutes() {
       try {
         const res = await fetch(SCRIPT_URL);
         const data = await res.json();
+        if (Array.isArray(data.departments) && data.departments.length) departmentsCache = data.departments;
+        if (Array.isArray(data.years) && data.years.length) yearsCache = data.years;
         allRoutes = data.routes || {};
         renderRoutes();
       } catch (err) {
