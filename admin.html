@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIT Transports - Admin Panel</title>
+  <style>
+    :root {
+      --primary: #0340AB;
+      --light: #e8f0fe;
+      --border: #d0d7de;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --bg: #f4f7fb;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 3px solid var(--primary);
+      padding: 14px 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand h1 { margin: 0; font-size: 18px; color: var(--primary); }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--light);
+    }
+    .nav-links a:hover { background: #d6e4fd; }
+
+    main {
+      flex: 1;
+      width: 100%;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      background: #fff;
+      border-radius: 12px;
+      border-top: 6px solid var(--primary);
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    h2 { margin: 0 0 6px; color: var(--primary); font-size: 21px; }
+    .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #fafcff;
+    }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--light);
+    }
+
+    textarea { min-height: 95px; resize: vertical; }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    button, .link-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-secondary, .link-btn { background: var(--light); color: var(--primary); }
+    .btn-secondary:hover, .link-btn:hover { background: #d6e4fd; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 12px; }
+
+    .route-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .route-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .stops-preview {
+      font-size: 13px;
+      color: #4b5563;
+      white-space: pre-line;
+      margin: 0;
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .msg.success { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .msg.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    footer {
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer strong { color: var(--primary); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="kitlogo.png" alt="KIT Logo" />
+        <div>
+          <h1>Kangeyam Institute of Technology</h1>
+          <p>KIT Transports — Admin Configuration Panel</p>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Student Form</a>
+        <a href="routes.html">Routes Directory</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <h2>Admin Panel — Configure Student Form</h2>
+      <p class="subtitle">Manage departments, bus routes, and boarding points shown on the Student Confirmation Page and Routes Directory.</p>
+
+      <div class="card">
+        <label>Departments (comma-separated)</label>
+        <input type="text" id="departmentsInput" placeholder="BE.EEE, BE.CSE, BE.ECE, BE.MECH, B.Tech IT" />
+      </div>
+
+      <div class="card">
+        <label>Add / Update Bus Route</label>
+        <input type="text" id="newRouteName" placeholder="e.g., Route - 101" />
+        <label>Boarding Points (one stop per line)</label>
+        <textarea id="newRouteStops" placeholder="1. Kangeyam Bus Stand&#10;2. Alagumalai&#10;3. Tiruppur Bus Stand"></textarea>
+        <button type="button" class="btn-secondary" id="addRouteBtn">+ Add / Update Route</button>
+      </div>
+
+      <h3 style="margin: 18px 0 10px;">Configured Routes (<span id="routeCount">0</span>)</h3>
+      <div id="routesList"></div>
+
+      <div class="btn-row" style="margin-top: 18px;">
+        <button type="button" class="btn-primary" id="saveAllBtn">Save All to Google Sheet</button>
+        <a href="routes.html" class="link-btn">View All Routes Page</a>
+      </div>
+      <div id="statusMsg" class="msg"></div>
+    </div>
+  </main>
+
+  <footer>
+    Powered by <strong>RRS FlexoraHUB</strong>
+  </footer>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz93K0KU5KzlPk9k0AALp8QToqJPQCPgCdy1PjvivXqJ1EBlDi0IJqUlg1kgjH6LPwRNw/exec";
+    let routesData = {};
+
+    const deptsInput = document.getElementById("departmentsInput");
+    const routesList = document.getElementById("routesList");
+    const routeCount = document.getElementById("routeCount");
+    const statusMsg = document.getElementById("statusMsg");
+
+    function showMsg(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = "msg " + type;
+    }
+
+    function renderRoutes() {
+      const keys = Object.keys(routesData).sort();
+      routeCount.textContent = keys.length;
+      routesList.innerHTML = "";
+
+      if (keys.length === 0) {
+        routesList.innerHTML = '<p style="color:#6b7280;font-size:13px;">No routes added yet.</p>';
+        return;
+      }
+
+      keys.forEach(route => {
+        const div = document.createElement("div");
+        div.className = "route-item";
+        div.innerHTML = `
+          <div class="route-header">
+            <strong>${route} (${routesData[route].length} stops)</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="editRoute('${route.replace(/'/g, "\\'")}')">Edit</button>
+              <button type="button" class="btn-danger" onclick="deleteRoute('${route.replace(/'/g, "\\'")}')">Delete</button>
+            </div>
+          </div>
+          <p class="stops-preview">${routesData[route].join("\n")}</p>
+        `;
+        routesList.appendChild(div);
+      });
+    }
+
+    window.editRoute = (route) => {
+      document.getElementById("newRouteName").value = route;
+      document.getElementById("newRouteStops").value = routesData[route].join("\n");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteRoute = (route) => {
+      delete routesData[route];
+      renderRoutes();
+    };
+
+    document.getElementById("addRouteBtn").addEventListener("click", () => {
+      const name = document.getElementById("newRouteName").value.trim();
+      const stops = document.getElementById("newRouteStops").value
+        .split("\n")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!name || stops.length === 0) {
+        showMsg("Please enter a route name and at least one boarding point.", "error");
+        return;
+      }
+
+      routesData[name] = stops;
+      document.getElementById("newRouteName").value = "";
+      document.getElementById("newRouteStops").value = "";
+      renderRoutes();
+      showMsg("Route added to draft list. Click 'Save All to Google Sheet' to publish.", "success");
+    });
+
+    document.getElementById("saveAllBtn").addEventListener("click", async () => {
+      const departments = deptsInput.value.split(",").map(s => s.trim()).filter(Boolean);
+      const btn = document.getElementById("saveAllBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveConfig",
+            departments: departments,
+            routes: routesData
+          })
+        });
+        showMsg("Saved! Student form and Routes Directory will now display these updates.", "success");
+      } catch (err) {
+        showMsg("Failed to save configuration. Check your connection.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save All to Google Sheet";
+      }
+    });
+
+    async function loadConfig() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        deptsInput.value = (data.departments || []).join(", ");
+        routesData = data.routes || {};
+        renderRoutes();
+      } catch (err) {
+        showMsg("Could not load existing config. You can still add routes and save.", "error");
+      }
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
