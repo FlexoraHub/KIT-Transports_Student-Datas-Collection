@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KIT Transports - Admin Panel</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #0340AB;
@@ -33,7 +34,7 @@
     }
 
     .header-inner {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -42,18 +43,8 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand img {
-      height: 48px;
-      width: auto;
-      object-fit: contain;
-    }
-
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { height: 48px; width: auto; object-fit: contain; }
     .brand h1 { margin: 0; font-size: 18px; color: var(--primary); }
     .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 
@@ -80,7 +71,7 @@
 
     .container {
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       background: #fff;
       border-radius: 12px;
       border-top: 6px solid var(--primary);
@@ -108,16 +99,24 @@
       font-size: 14px;
       margin-bottom: 10px;
       outline: none;
+      background: #fff;
     }
     input:focus, textarea:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px var(--light);
     }
+    textarea { min-height: 110px; resize: vertical; }
 
-    textarea { min-height: 95px; resize: vertical; }
+    .upload-box {
+      border: 2px dashed var(--primary);
+      background: var(--light);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    .upload-box p { margin: 6px 0 0; font-size: 12.5px; color: #374151; }
 
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-
     button, .link-btn {
       padding: 10px 16px;
       border: none;
@@ -130,7 +129,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-secondary, .link-btn { background: var(--light); color: var(--primary); }
@@ -140,24 +138,25 @@
     .route-item {
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
+      padding: 12px 14px;
       margin-bottom: 10px;
       background: #fff;
     }
-
     .route-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
-
     .stops-preview {
       font-size: 13px;
       color: #4b5563;
       white-space: pre-line;
       margin: 0;
+      max-height: 150px;
+      overflow-y: auto;
     }
 
     .msg {
@@ -167,7 +166,6 @@
       font-size: 14px;
       display: none;
     }
-
     .msg.success { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .msg.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 
@@ -179,7 +177,6 @@
       font-size: 13px;
       color: var(--muted);
     }
-
     footer strong { color: var(--primary); font-weight: 700; }
   </style>
 </head>
@@ -203,7 +200,7 @@
   <main>
     <div class="container">
       <h2>Admin Panel — Configure Student Form</h2>
-      <p class="subtitle">Manage departments, bus routes, and boarding points shown on the Student Confirmation Page and Routes Directory.</p>
+      <p class="subtitle">Upload route Excel files (e.g., 101.xlsx, 102.xlsx) or Add, Edit, and Delete routes manually.</p>
 
       <div class="card">
         <label>Departments (comma-separated)</label>
@@ -211,11 +208,22 @@
       </div>
 
       <div class="card">
-        <label>Add / Update Bus Route</label>
+        <label>Upload Excel Route Files (.xlsx, .xls, .csv)</label>
+        <div class="upload-box">
+          <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" multiple style="margin:0;background:transparent;border:none;" />
+          <p>Filename like <strong>101.xlsx</strong> auto-maps to <strong>Route - 101</strong> and reads the <strong>STAGE NAME</strong> column.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Add / Edit Bus Route</label>
         <input type="text" id="newRouteName" placeholder="e.g., Route - 101" />
-        <label>Boarding Points (one stop per line)</label>
-        <textarea id="newRouteStops" placeholder="1. Kangeyam Bus Stand&#10;2. Alagumalai&#10;3. Tiruppur Bus Stand"></textarea>
-        <button type="button" class="btn-secondary" id="addRouteBtn">+ Add / Update Route</button>
+        <label>Boarding Points / Stage Names (one stop per line)</label>
+        <textarea id="newRouteStops" placeholder="1 - Annamayil Mill (Parking)&#10;2 - 19,By-Pass Road&#10;3 - Solar"></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="addRouteBtn">+ Add / Update Route</button>
+          <button type="button" class="btn-secondary" id="clearEditorBtn">Clear</button>
+        </div>
       </div>
 
       <h3 style="margin: 18px 0 10px;">Configured Routes (<span id="routeCount">0</span>)</h3>
@@ -241,14 +249,75 @@
     const routesList = document.getElementById("routesList");
     const routeCount = document.getElementById("routeCount");
     const statusMsg = document.getElementById("statusMsg");
+    const routeNameInput = document.getElementById("newRouteName");
+    const routeStopsInput = document.getElementById("newRouteStops");
 
     function showMsg(text, type) {
       statusMsg.textContent = text;
       statusMsg.className = "msg " + type;
     }
 
+    function normalizeRouteName(rawName) {
+      const cleaned = String(rawName || "").replace(/\.(xlsx|xls|csv)$/i, "").trim();
+      if (/^route\s*-?\s*\d+/i.test(cleaned)) {
+        return cleaned.replace(/^route\s*-?\s*/i, "Route - ");
+      }
+      if (/^\d+$/.test(cleaned)) {
+        return "Route - " + cleaned;
+      }
+      return cleaned;
+    }
+
+    function extractStagesFromSheet(sheet) {
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      if (!rows.length) return [];
+
+      let stageColIndex = 1; // Default Column B (STAGE NAME)
+      const headerRow = rows[0].map(cell => String(cell).trim().toUpperCase());
+      const foundIdx = headerRow.findIndex(h => h.includes("STAGE") || h.includes("BOARDING") || h.includes("STOP"));
+      if (foundIdx !== -1) stageColIndex = foundIdx;
+
+      const stages = [];
+      for (let i = 1; i < rows.length; i++) {
+        const val = String(rows[i][stageColIndex] || "").trim();
+        if (val) stages.push(val);
+      }
+      return stages;
+    }
+
+    document.getElementById("excelInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let importedCount = 0;
+      for (const file of files) {
+        try {
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSX.read(buffer, { type: "array" });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const stages = extractStagesFromSheet(firstSheet);
+
+          if (stages.length > 0) {
+            const routeKey = normalizeRouteName(file.name);
+            routesData[routeKey] = stages;
+            importedCount++;
+          }
+        } catch (err) {
+          console.error("Error reading file:", file.name, err);
+        }
+      }
+
+      renderRoutes();
+      e.target.value = "";
+      if (importedCount > 0) {
+        showMsg(`Fetched ${importedCount} route file(s). Review below and click 'Save All to Google Sheet'.`, "success");
+      } else {
+        showMsg("Could not read STAGE NAME rows from the selected file(s).", "error");
+      }
+    });
+
     function renderRoutes() {
-      const keys = Object.keys(routesData).sort();
+      const keys = Object.keys(routesData).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
       routeCount.textContent = keys.length;
       routesList.innerHTML = "";
 
@@ -258,14 +327,15 @@
       }
 
       keys.forEach(route => {
+        const safeJsArg = encodeURIComponent(route);
         const div = document.createElement("div");
         div.className = "route-item";
         div.innerHTML = `
           <div class="route-header">
             <strong>${route} (${routesData[route].length} stops)</strong>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="editRoute('${route.replace(/'/g, "\\'")}')">Edit</button>
-              <button type="button" class="btn-danger" onclick="deleteRoute('${route.replace(/'/g, "\\'")}')">Delete</button>
+              <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="editRoute('${safeJsArg}')">Edit</button>
+              <button type="button" class="btn-danger" onclick="deleteRoute('${safeJsArg}')">Delete</button>
             </div>
           </div>
           <p class="stops-preview">${routesData[route].join("\n")}</p>
@@ -274,34 +344,43 @@
       });
     }
 
-    window.editRoute = (route) => {
-      document.getElementById("newRouteName").value = route;
-      document.getElementById("newRouteStops").value = routesData[route].join("\n");
+    window.editRoute = (encodedRoute) => {
+      const route = decodeURIComponent(encodedRoute);
+      routeNameInput.value = route;
+      routeStopsInput.value = (routesData[route] || []).join("\n");
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.deleteRoute = (route) => {
+    window.deleteRoute = (encodedRoute) => {
+      const route = decodeURIComponent(encodedRoute);
       delete routesData[route];
       renderRoutes();
+      showMsg(`Deleted ${route} from draft. Click 'Save All to Google Sheet' to sync.`, "success");
     };
 
+    document.getElementById("clearEditorBtn").addEventListener("click", () => {
+      routeNameInput.value = "";
+      routeStopsInput.value = "";
+    });
+
     document.getElementById("addRouteBtn").addEventListener("click", () => {
-      const name = document.getElementById("newRouteName").value.trim();
-      const stops = document.getElementById("newRouteStops").value
+      const rawName = routeNameInput.value.trim();
+      const stops = routeStopsInput.value
         .split("\n")
         .map(s => s.trim())
         .filter(Boolean);
 
-      if (!name || stops.length === 0) {
-        showMsg("Please enter a route name and at least one boarding point.", "error");
+      if (!rawName || stops.length === 0) {
+        showMsg("Please enter a route number/name and at least one boarding point.", "error");
         return;
       }
 
-      routesData[name] = stops;
-      document.getElementById("newRouteName").value = "";
-      document.getElementById("newRouteStops").value = "";
+      const routeKey = normalizeRouteName(rawName);
+      routesData[routeKey] = stops;
+      routeNameInput.value = "";
+      routeStopsInput.value = "";
       renderRoutes();
-      showMsg("Route added to draft list. Click 'Save All to Google Sheet' to publish.", "success");
+      showMsg(`Saved ${routeKey} to draft list. Click 'Save All to Google Sheet' to publish.`, "success");
     });
 
     document.getElementById("saveAllBtn").addEventListener("click", async () => {
@@ -338,7 +417,7 @@
         routesData = data.routes || {};
         renderRoutes();
       } catch (err) {
-        showMsg("Could not load existing config. You can still add routes and save.", "error");
+        showMsg("Could not load existing config. You can still upload Excel files or add routes.", "error");
       }
     }
 
