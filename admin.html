@@ -164,30 +164,18 @@
     .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-secondary, .link-btn { background: var(--light); color: var(--primary); }
     .btn-secondary:hover, .link-btn:hover { background: #d6e4fd; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 12px; }
 
-    .route-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      background: #fff;
-    }
-    .route-header {
-      display: flex;
-      justify-content: space-between;
+    .summary-pill {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .stops-preview {
+      gap: 6px;
+      background: var(--light);
+      color: var(--primary);
       font-size: 13px;
-      color: #4b5563;
-      white-space: pre-line;
-      margin: 0;
-      max-height: 150px;
-      overflow-y: auto;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
     }
 
     .msg {
@@ -231,7 +219,7 @@
   <main>
     <div class="container">
       <h2>Admin Panel — Configure Student Form</h2>
-      <p class="subtitle">Manage departments, study years, route Excel uploads, and boarding points.</p>
+      <p class="subtitle">Manage departments, study years, bulk Excel route uploads, and sync directly to Google Sheet.</p>
 
       <div class="two-col">
         <!-- Departments Manager -->
@@ -272,18 +260,19 @@
       <div class="card">
         <label>Add / Edit Bus Route</label>
         <input type="text" id="newRouteName" placeholder="e.g., Route - 101" />
-        <label>Boarding Points (one stop per line)</label>
-        <textarea id="newRouteStops" placeholder="1. Kangeyam Bus Stand&#10;2. Alagumalai&#10;3. Tiruppur Bus Stand"></textarea>
+        <label>Boarding Points / Stage Names (one stop per line)</label>
+        <textarea id="newRouteStops" placeholder="1 - Annamayil Mill (Parking)&#10;2 - 19,By-Pass Road&#10;3 - Solar"></textarea>
         <div class="btn-row">
           <button type="button" class="btn-secondary" id="addRouteBtn">+ Add / Update Route</button>
           <button type="button" class="btn-secondary" id="clearEditorBtn">Clear</button>
         </div>
       </div>
 
-      <h3 style="margin: 18px 0 10px;">Configured Routes (<span id="routeCount">0</span>)</h3>
-      <div id="routesList"></div>
+      <div class="summary-pill">
+        Loaded Routes Ready to Sync: <span id="routeCount">0</span>
+      </div>
 
-      <div class="btn-row" style="margin-top: 18px;">
+      <div class="btn-row">
         <button type="button" class="btn-primary" id="saveAllBtn">Save All to Google Sheet</button>
         <a href="routes.html" class="link-btn">View All Routes Page</a>
       </div>
@@ -306,7 +295,6 @@
     const yearChips = document.getElementById("yearChips");
     const deptBulk = document.getElementById("deptBulkTextarea");
     const yearBulk = document.getElementById("yearBulkTextarea");
-    const routesList = document.getElementById("routesList");
     const routeCount = document.getElementById("routeCount");
     const statusMsg = document.getElementById("statusMsg");
     const routeNameInput = document.getElementById("newRouteName");
@@ -315,6 +303,10 @@
     function showMsg(text, type) {
       statusMsg.textContent = text;
       statusMsg.className = "msg " + type;
+    }
+
+    function updateRouteCount() {
+      routeCount.textContent = Object.keys(routesData).length;
     }
 
     function renderChips(container, list, onDelete, bulkEl) {
@@ -417,7 +409,7 @@
         }
       }
 
-      renderRoutes();
+      updateRouteCount();
       e.target.value = "";
       if (importedCount > 0) {
         showMsg(`Fetched ${importedCount} route file(s). Click 'Save All to Google Sheet' to publish.`, "success");
@@ -425,48 +417,6 @@
         showMsg("Could not read STAGE NAME rows from the selected file(s).", "error");
       }
     });
-
-    function renderRoutes() {
-      const keys = Object.keys(routesData).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-      routeCount.textContent = keys.length;
-      routesList.innerHTML = "";
-
-      if (keys.length === 0) {
-        routesList.innerHTML = '<p style="color:#6b7280;font-size:13px;">No routes added yet.</p>';
-        return;
-      }
-
-      keys.forEach(route => {
-        const safeJsArg = encodeURIComponent(route);
-        const div = document.createElement("div");
-        div.className = "route-item";
-        div.innerHTML = `
-          <div class="route-header">
-            <strong>${route} (${routesData[route].length} stops)</strong>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="editRoute('${safeJsArg}')">Edit</button>
-              <button type="button" class="btn-danger" onclick="deleteRoute('${safeJsArg}')">Delete</button>
-            </div>
-          </div>
-          <p class="stops-preview">${routesData[route].join("\n")}</p>
-        `;
-        routesList.appendChild(div);
-      });
-    }
-
-    window.editRoute = (encodedRoute) => {
-      const route = decodeURIComponent(encodedRoute);
-      routeNameInput.value = route;
-      routeStopsInput.value = (routesData[route] || []).join("\n");
-      window.scrollTo({ top: document.getElementById("newRouteName").offsetTop - 90, behavior: "smooth" });
-    };
-
-    window.deleteRoute = (encodedRoute) => {
-      const route = decodeURIComponent(encodedRoute);
-      delete routesData[route];
-      renderRoutes();
-      showMsg(`Deleted ${route} from draft. Click 'Save All to Google Sheet' to sync.`, "success");
-    };
 
     document.getElementById("clearEditorBtn").addEventListener("click", () => {
       routeNameInput.value = "";
@@ -486,8 +436,8 @@
       routesData[routeKey] = stops;
       routeNameInput.value = "";
       routeStopsInput.value = "";
-      renderRoutes();
-      showMsg(`Saved ${routeKey} to draft list. Click 'Save All to Google Sheet' to publish.`, "success");
+      updateRouteCount();
+      showMsg(`Saved ${routeKey}. Click 'Save All to Google Sheet' to publish.`, "success");
     });
 
     document.getElementById("saveAllBtn").addEventListener("click", async () => {
@@ -527,7 +477,7 @@
         showMsg("Could not load existing config. Using defaults; you can still edit and save.", "error");
       }
       renderMetaLists();
-      renderRoutes();
+      updateRouteCount();
     }
 
     loadConfig();
